@@ -1,0 +1,82 @@
+{
+  "name": "双臂 J1/J2 对照与滞留位示例",
+  "pairs_per_row": 2,
+  "groups": [
+    {
+      "title": "位置",
+      "fields": [
+        "L_J1_deg",
+        "R_J1_deg",
+        "L_J2_deg",
+        "R_J2_deg",
+        "L_J3_deg",
+        "R_J3_deg",
+        "L_J4_deg",
+        "R_J4_deg",
+        "L_J5_deg",
+        "R_J5_deg",
+        "L_J6_deg",
+        "R_J6_deg"
+      ]
+    },
+    {
+      "title": "速度",
+      "fields": [
+        "L_J1_deg_s",
+        "R_J1_deg_s",
+        "L_J2_deg_s",
+        "R_J2_deg_s",
+        "L_J3_deg_s",
+        "R_J3_deg_s",
+        "L_J4_deg_s",
+        "R_J4_deg_s",
+        "L_J5_deg_s",
+        "R_J5_deg_s",
+        "L_J6_deg_s",
+        "R_J6_deg_s"
+      ]
+    },
+    {
+      "title": "力矩",
+      "fields": [
+        "L_J1_Nm",
+        "R_J1_Nm",
+        "L_J2_Nm",
+        "R_J2_Nm",
+        "L_J3_Nm",
+        "R_J3_Nm",
+        "L_J4_Nm",
+        "R_J4_Nm",
+        "L_J5_Nm",
+        "R_J5_Nm",
+        "L_J6_Nm",
+        "R_J6_Nm"
+      ]
+    },
+    {
+      "title": "状态字与留置位",
+      "fields": [
+        "word_37",
+        "word_38",
+        "word_39",
+        "word_40",
+        "word_41",
+        "word_42",
+        "word_43",
+        "word_44",
+        "word_45",
+        "word_46",
+        "word_47",
+        "word_48",
+        "word_49",
+        "word_50",
+        "word_51",
+        "word_52",
+        "word_53",
+        "word_54",
+        "word_55",
+        "word_56"
+      ]
+    }
+  ]
+}

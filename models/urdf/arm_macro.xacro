@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="tables" value="${xacro.load_yaml('../params/model_si.yaml')}" lazy_eval="false"/>
+  <xacro:macro name="collision_set" params="entries start end name">
+    <xacro:if value="${end-start == 1}">
+      <xacro:property name="c" value="${entries[start]}"/>
+      <collision name="${name}_${start}">
+        <origin xyz="${c.xyz}" rpy="${c.rpy}"/>
+        <geometry>
+          <xacro:if value="${c.kind == 'box'}"><box size="${c.size}"/></xacro:if>
+          <xacro:if value="${c.kind == 'cylinder'}"><cylinder radius="${c.radius}" length="${c.length}"/></xacro:if>
+          <xacro:if value="${c.kind == 'mesh'}"><mesh filename="$(arg mesh_prefix)/${c.file}" scale="0.001 0.001 0.001"/></xacro:if>
+        </geometry>
+      </collision>
+    </xacro:if>
+    <xacro:if value="${end-start > 1}">
+      <xacro:property name="mid" value="${(start+end)//2}"/>
+      <xacro:collision_set entries="${entries}" start="${start}" end="${mid}" name="${name}"/>
+      <xacro:collision_set entries="${entries}" start="${mid}" end="${end}" name="${name}"/>
+    </xacro:if>
+  </xacro:macro>
+  <xacro:macro name="model_link" params="name key color">
+    <xacro:property name="p" value="${tables.links[key]}"/>
+    <xacro:property name="tag" value="${name + ('_SIM-ONLY' if name == 'handwheel' else '')}"/>
+    <link name="${name}">
+      <inertial>
+        <origin xyz="${p.com}" rpy="0 0 0"/><mass value="${p.mass}"/>
+        <inertia ixx="${p.inertia.ixx}" ixy="${p.inertia.ixy}" ixz="${p.inertia.ixz}" iyy="${p.inertia.iyy}" iyz="${p.inertia.iyz}" izz="${p.inertia.izz}"/>
+      </inertial>
+      <visual name="${tag}_visual"><origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><mesh filename="$(arg mesh_prefix)/${p.visual}" scale="0.001 0.001 0.001"/></geometry>
+        <material name="${name}_material"><color rgba="${color}"/></material>
+      </visual>
+      <xacro:collision_set entries="${p.coll}" start="0" end="${len(p.coll)}" name="${tag}_collision"/>
+    </link>
+  </xacro:macro>
+  <xacro:macro name="model_joint" params="name height_xyz:=''">
+    <xacro:property name="j" value="${tables.joints[name]}"/>
+    <joint name="${name}" type="${j.type}">
+      <parent link="${j.parent}"/><child link="${j.child}"/>
+      <origin xyz="${height_xyz if height_xyz else j.xyz}" rpy="${j.rpy}"/>
+      <axis xyz="${j.axis}"/>
+      <limit lower="${j.lower}" upper="${j.upper}" effort="${j.effort}" velocity="${j.velocity}"/>
+      <dynamics damping="0" friction="0"/>
+    </joint>
+  </xacro:macro>
+  <xacro:macro name="arm" params="side">
+    <xacro:property name="color" value="${'0.31 0.52 0.75 1' if side == 'left' else '0.76 0.48 0.26 1'}"/>
+    <!-- 来源：W1 links.csv 左第 5 行、右第 11 行。 -->
+    <xacro:model_link name="${side}_j1_link" key="${side}_j1_link" color="${color}"/>
+    <!-- 来源：W1 joints.csv 左第 2 行、右第 11 行。 -->
+    <xacro:model_joint name="${side}_j1"/>
+    <!-- 来源：W1 links.csv 左第 3 行、右第 9 行。 -->
+    <xacro:model_link name="${side}_j2_link" key="${side}_j2_link" color="${color}"/>
+    <!-- 来源：W1 joints.csv 左第 3 行、右第 12 行。 -->
+    <xacro:model_joint name="${side}_j2"/>
+    <!-- 来源：W1 links.csv 左第 7 行、右第 13 行。 -->
+    <xacro:model_link name="${side}_j3_link" key="${side}_j3_link" color="${color}"/>
+    <!-- 来源：W1 joints.csv 左第 4 行、右第 13 行。 -->
+    <xacro:model_joint name="${side}_j3"/>
+    <!-- 来源：W1 links.csv 左第 4 行、右第 10 行。 -->
+    <xacro:model_link name="${side}_j4_link" key="${side}_j4_link" color="${color}"/>
+    <!-- 来源：W1 joints.csv 左第 5 行、右第 14 行。 -->
+    <xacro:model_joint name="${side}_j4"/>
+    <!-- 来源：W1 links.csv 左第 6 行、右第 12 行。 -->
+    <xacro:model_link name="${side}_j5_link" key="${side}_j5_link" color="${color}"/>
+    <!-- 来源：W1 joints.csv 左第 6 行、右第 15 行。 -->
+    <xacro:model_joint name="${side}_j5"/>
+    <!-- 来源：W1 links.csv 左第 8 行、右第 14 行。 -->
+    <xacro:model_link name="${side}_j6_link" key="${side}_j6_link" color="${color}"/>
+    <!-- 来源：W1 joints.csv 左第 7 行、右第 16 行。 -->
+    <xacro:model_joint name="${side}_j6"/>
+    <!-- 来源：W1 links.csv 左第 15 行、右第 18 行。 -->
+    <xacro:model_link name="${side}_gripper_base" key="${side}_gripper_base" color="${color}"/>
+    <!-- 来源：W1 joints.csv 左第 8 行、右第 17 行。 -->
+    <xacro:model_joint name="${side}_tool_mount"/>
+    <!-- 来源：W1 links.csv 左第 16 行、右第 19 行。 -->
+    <xacro:model_link name="${side}_finger_1" key="${side}_finger_1" color="${color}"/>
+    <!-- 来源：W1 joints.csv 左第 9 行、右第 18 行。 -->
+    <xacro:model_joint name="${side}_finger_1_slide"/>
+    <!-- 来源：W1 links.csv 左第 17 行、右第 20 行。 -->
+    <xacro:model_link name="${side}_finger_2" key="${side}_finger_2" color="${color}"/>
+    <!-- 来源：W1 joints.csv 左第 10 行、右第 19 行。 -->
+    <xacro:model_joint name="${side}_finger_2_slide"/>
+  </xacro:macro>
+</robot>

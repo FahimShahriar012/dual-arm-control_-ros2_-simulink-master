@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<robot name="tbd6">
+  <!-- 基座固定到世界：virtual joint 让 MoveIt 知道根坐标系 -->
+  <virtual_joint name="world_to_base" type="fixed" parent_frame="world" child_link="base_link"/>
+
+  <!-- 两个独立 6 轴规划组：双臂不能合成一个 12 轴组 -->
+  <group name="left_arm">
+    <chain base_link="base_link" tip_link="left_j6_link"/>
+  </group>
+  <group name="right_arm">
+    <chain base_link="base_link" tip_link="right_j6_link"/>
+  </group>
+  <!-- 复合组：左右臂合并，RViz 选中它可同时出现两个末端手柄 -->
+  <group name="both_arms">
+    <group name="left_arm"/>
+    <group name="right_arm"/>
+  </group>
+  <group name="left_gripper">
+    <joint name="left_finger_1_slide"/>
+    <joint name="left_finger_2_slide"/>
+  </group>
+  <group name="right_gripper">
+    <joint name="right_finger_1_slide"/>
+    <joint name="right_finger_2_slide"/>
+  </group>
+
+  <end_effector name="left_ee" parent_link="left_j6_link" group="left_gripper" parent_group="left_arm"/>
+  <end_effector name="right_ee" parent_link="right_j6_link" group="right_gripper" parent_group="right_arm"/>
+
+  <!-- 预设位姿（全零，对应控制零位） -->
+  <group_state name="home" group="left_arm">
+    <joint name="left_j1" value="0"/><joint name="left_j2" value="0"/><joint name="left_j3" value="0"/>
+    <joint name="left_j4" value="0"/><joint name="left_j5" value="0"/><joint name="left_j6" value="0"/>
+  </group_state>
+  <group_state name="home" group="right_arm">
+    <joint name="right_j1" value="0"/><joint name="right_j2" value="0"/><joint name="right_j3" value="0"/>
+    <joint name="right_j4" value="0"/><joint name="right_j5" value="0"/><joint name="right_j6" value="0"/>
+  </group_state>
+  <group_state name="open" group="left_gripper">
+    <joint name="left_finger_1_slide" value="0.01"/><joint name="left_finger_2_slide" value="0.01"/>
+  </group_state>
+  <group_state name="closed" group="left_gripper">
+    <joint name="left_finger_1_slide" value="0"/><joint name="left_finger_2_slide" value="0"/>
+  </group_state>
+  <group_state name="open" group="right_gripper">
+    <joint name="right_finger_1_slide" value="0.01"/><joint name="right_finger_2_slide" value="0.01"/>
+  </group_state>
+  <group_state name="closed" group="right_gripper">
+    <joint name="right_finger_1_slide" value="0"/><joint name="right_finger_2_slide" value="0"/>
+  </group_state>
+
+  <!-- 碰撞豁免：相邻连杆永远接触，不做碰撞检查 -->
+  <disable_collisions link1="base_link" link2="left_j1_link" reason="Adjacent"/>
+  <disable_collisions link1="base_link" link2="right_j1_link" reason="Adjacent"/>
+  <disable_collisions link1="left_j1_link" link2="left_j2_link" reason="Adjacent"/>
+  <disable_collisions link1="left_j2_link" link2="left_j3_link" reason="Adjacent"/>
+  <disable_collisions link1="left_j3_link" link2="left_j4_link" reason="Adjacent"/>
+  <disable_collisions link1="left_j4_link" link2="left_j5_link" reason="Adjacent"/>
+  <disable_collisions link1="left_j5_link" link2="left_j6_link" reason="Adjacent"/>
+  <disable_collisions link1="right_j1_link" link2="right_j2_link" reason="Adjacent"/>
+  <disable_collisions link1="right_j2_link" link2="right_j3_link" reason="Adjacent"/>
+  <disable_collisions link1="right_j3_link" link2="right_j4_link" reason="Adjacent"/>
+  <disable_collisions link1="right_j4_link" link2="right_j5_link" reason="Adjacent"/>
+  <disable_collisions link1="right_j5_link" link2="right_j6_link" reason="Adjacent"/>
+  <!-- 左右臂基座都固定在 base_link 上，互相不碰撞 -->
+  <disable_collisions link1="left_j1_link" link2="right_j1_link" reason="Never"/>
+  <!-- 夹爪：基座接 J6，两指接基座 -->
+  <disable_collisions link1="left_j6_link" link2="left_gripper_base" reason="Adjacent"/>
+  <disable_collisions link1="left_gripper_base" link2="left_finger_1" reason="Adjacent"/>
+  <disable_collisions link1="left_gripper_base" link2="left_finger_2" reason="Adjacent"/>
+  <disable_collisions link1="left_finger_1" link2="left_finger_2" reason="Never"/>
+  <disable_collisions link1="right_j6_link" link2="right_gripper_base" reason="Adjacent"/>
+  <disable_collisions link1="right_gripper_base" link2="right_finger_1" reason="Adjacent"/>
+  <disable_collisions link1="right_gripper_base" link2="right_finger_2" reason="Adjacent"/>
+  <disable_collisions link1="right_finger_1" link2="right_finger_2" reason="Never"/>
+  <!-- world link 不参与碰撞 -->
+  <disable_collisions link1="world" link2="base_link" reason="Adjacent"/>
+  <!-- 结构包覆导致的重叠：CAD 里这些件本来就贴合，必须豁免，否则起始状态一直判为碰撞 -->
+  <disable_collisions link1="base_link" link2="left_j2_link" reason="Never"/>
+  <disable_collisions link1="base_link" link2="right_j2_link" reason="Never"/>
+  <disable_collisions link1="left_j5_link" link2="left_gripper_base" reason="Never"/>
+  <disable_collisions link1="right_j5_link" link2="right_gripper_base" reason="Never"/>
+  <disable_collisions link1="left_j6_link" link2="left_finger_1" reason="Never"/>
+  <disable_collisions link1="left_j6_link" link2="left_finger_2" reason="Never"/>
+  <disable_collisions link1="right_j6_link" link2="right_finger_1" reason="Never"/>
+  <disable_collisions link1="right_j6_link" link2="right_finger_2" reason="Never"/>
+</robot>

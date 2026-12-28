@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="valve" params="height">
+    <xacro:property name="level" value="${['low','middle','high'].index(height)-1}"/>
+    <xacro:property name="stand" value="${'valve_stand' if level == 0 else 'valve_stand_'+height}"/>
+    <!-- 来源：W1 links.csv 第 21 行。 -->
+    <xacro:model_link name="valve_stand" key="${stand}" color="0.35 0.38 0.4 1"/>
+    <!-- 来源：W1 links.csv 第 23 行。 -->
+    <xacro:model_link name="valve_body" key="valve_body" color="0.27 0.42 0.51 1"/>
+    <!-- 来源：W1 links.csv 第 24 行。 -->
+    <xacro:model_link name="valve_stem" key="valve_stem" color="0.66 0.68 0.70 1"/>
+    <!-- 来源：W1 links.csv 第 22 行。 -->
+    <xacro:model_link name="handwheel" key="handwheel" color="0.78 0.24 0.15 1"/>
+    <xacro:property name="mount_z" value="${float(tables.joints.valve_mount.xyz.split()[2]) + level*tables.height_step}"/>
+    <!-- 来源：W1 joints.csv 第 20 行。调高量来自 IN-2 垫层实测厚度。 -->
+    <xacro:model_joint name="valve_mount" height_xyz="0 0 ${mount_z}"/>
+    <!-- 来源：W1 joints.csv 第 21、22 行。 -->
+    <xacro:model_joint name="stem_mount"/><xacro:model_joint name="wheel_rotation"/>
+  </xacro:macro>
+</robot>
+

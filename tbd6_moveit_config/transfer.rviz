@@ -1,0 +1,24 @@
+Panels: []
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: TBD6
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /tbd6_transfer/robot_description
+        Durability Policy: Transient Local
+  Global Options:
+    Fixed Frame: base_link
+    Background Color: 240; 244; 250
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 2.4
+      Pitch: 0.37
+      Yaw: 2.8
+      Focal Point: {X: 0, Y: 0, Z: 0.35}
