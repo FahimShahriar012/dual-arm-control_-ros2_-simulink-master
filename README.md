@@ -1,23 +1,22 @@
-# TBD6 双臂拧阀门仿真
+# TBD6 Dual-Arm Valve-Turning Simulation
 
-ROS 2 + Gazebo Classic + MoveIt 2 搭建的双臂机器人拧截止阀仿真环境。
-包含模型、控制器配置、启动脚本、示教 GUI，以及可选的虚实迁移下行通道。
+A dual-arm robot simulation for turning a shut-off valve, built with ROS 2, Gazebo Classic, and MoveIt 2. The project includes robot and valve models, controller configuration, launch scripts, a teaching GUI, and an optional simulation-to-real command channel.
 
-## 一、环境要求
+## 1. Requirements
 
 - Ubuntu 22.04
 - ROS 2 Humble
 - Gazebo Classic 11
 - MoveIt 2
-- Python 3.10 及以上
+- Python 3.10 or newer
 
-Python 依赖：
+Install the Python dependencies:
 
 ```bash
 sudo apt install -y python3-numpy python3-scipy python3-yaml python3-pyqt5 python3-openpyxl
 ```
 
-ROS 与 MoveIt 依赖：
+Install ROS and MoveIt dependencies:
 
 ```bash
 sudo apt install -y \
@@ -31,112 +30,117 @@ sudo apt install -y \
   ros-humble-joint-state-publisher-gui
 ```
 
-## 二、部署
+## 2. Setup
 
-1. 克隆仓库
+1. Clone the repository:
 
 ```bash
 git clone https://github.com/FahimShahriar012/dual-arm-control_-ros2_-simulink-master.git DualArm-Sim
 cd DualArm-Sim
 ```
 
-2. 加载 ROS 环境
+2. Source the ROS environment:
 
 ```bash
 source /opt/ros/humble/setup.bash
 ```
 
-3. 授予脚本执行权限
+3. Make the launch scripts executable:
 
 ```bash
 chmod +x scripts/*.sh gui/run.sh
 ```
 
-仿真和 GUI 可从本仓库直接启动。GUI 自带 CSPACE 反馈帧解析和轨迹预检所需的协议代码。连接实物时，ROS 直连服务与控制器固件需另行部署。
+The simulation and GUI can be launched directly from this repository. The GUI includes the protocol code required to parse CSPACE feedback frames and preflight trajectories. Connecting to physical hardware requires separately deployed ROS direct-control services and controller firmware.
 
-## 三、运行模式
+## 3. Run the Simulation
 
-### 模式一：MoveIt 示教
+### Mode 1: MoveIt teaching
 
-在 RViz 里拖末端执行器、规划、执行。
+Drag the end effector in RViz, plan, and execute:
 
 ```bash
 bash scripts/gz_moveit_start.sh
 ```
 
-启动后打开三个窗口：
-- Gazebo 三维场景
-- RViz 规划界面
-- 终端日志
+This opens three windows:
 
-首次启动需等待约 60 秒，模型与控制器加载较慢。
+- Gazebo 3D scene
+- RViz planning interface
+- Terminal logs
 
-### 模式二：滑块控制
+The first startup may take about 60 seconds while models and controllers load.
 
-用滑块直接拖每个关节和夹爪。
+### Mode 2: Slider control
+
+Use sliders to move each joint and gripper directly:
 
 ```bash
 bash scripts/gz_teach_start.sh
 ```
 
-无界面模式，只跑物理和话题，不弹窗：
+Headless mode runs physics and ROS topics without opening GUI windows:
 
 ```bash
 bash scripts/gz_teach_start.sh --headless
 ```
 
-### 关闭
+### Stop the simulation
 
 ```bash
 pkill -x rviz2; pkill -x gzclient; pkill -x gzserver
 ```
 
-## 四、示教 GUI
+## 4. Teaching GUI
 
-启动仿真后，另开一个终端：
+After starting the simulation, open another terminal and run:
 
 ```bash
 bash gui/run.sh
 ```
 
-从仓库根目录运行 `python3 gui/install_shortcut.py`，可在应用菜单中添加「TBD6 双臂虚实迁移」。移动检出目录后重新运行安装命令，更新快捷方式路径。
+From the repository root, run `python3 gui/install_shortcut.py` to add “TBD6 Sim-to-Real Transfer” to the desktop application menu. If the checkout directory moves, run the installer again to refresh the shortcut path.
 
-### 主界面功能
+### Main interface
 
-录制：
-- 开始录制，仿真运动过程按 90 毫秒间隔采样
-- 结束录制，生成采样序列
+**Recording**
 
-状态管理：
-- 保存当前姿态为状态点，可选择附带领先规划路径
-- 状态点按顺序串联成轨迹
-- 顺序执行状态，逐段复用保存的路径
+- Start recording to sample simulated motion every 90 ms.
+- Stop recording to create a sample sequence.
 
-轨迹库：
-- 保存命名轨迹，供后续调用
-- 沿原轨迹正向或反向播放
+**State management**
 
-### 虚实迁移工作台
+- Save the current pose as a state point, optionally attaching a previously planned path.
+- Connect state points in order to form a trajectory.
+- Execute states sequentially, reusing the saved path for each segment.
 
-默认入口显示「虚实迁移」「曲线」「CSPACE 直连」三页，底部停止控件固定。
-内置预览采用项目 URDF 关节定义和简化实体网格（`models/meshes/preview`，共 4,111 个三角面）绘制底座、双臂和夹爪，左臂蓝色、右臂绿色，夹爪随手指关节开合。3D 预览默认不显示，主窗口只保留操作区域；可在设置中勾选「显示 3D 预览（独立窗口）」，勾选后新建独立窗口显示 3D 模型。
-左键拖动可 360° 水平旋转并俯仰到上下方，竖轴保持朝上。滚轮缩放。
-左上角按钮显示当前数据源：实时时按方向显示「实时镜像」（跟随最新实物反馈）或「仿真实时」（跟随最新 Gazebo 状态），点击切到「录制回放」；回放时拖动时间轴、逐帧或播放只查看当前轨迹，再点回到实时。录制或联动执行中该按钮禁用。
+**Trajectory library**
 
-- **目标点**　「打开文件」「保存文件」「另存为」读写同一份 `teach-*.json` 示教会话。`states` 保存的机械臂姿态和 `nodes` 轨迹目标点合并为一个列表；当前轨迹来自 `samples`。点「保存当前姿态」添加姿态目标，点「标记当前帧」在当前轨迹上加目标点；点「运行到目标点」按轨迹连续播放，或对纯姿态目标执行规划运动。
-- **轨迹库**　同一会话文件的 `library` 保存多条轨迹，可存入、载入、播放和删除；不再使用单独的 `transfer/` 轨迹文件和目录。
-- **示教录制**　「开始录制」在 `仿真 → 实物` 下由 Gazebo 采样，在 `实物 → 仿真` 下由实物反馈逐帧写入同一份 `samples`。「结束并保存」写回会话文件。工作站中继提供夹爪状态时，会话同时记录夹爪开合。
-- **回放与运行**　时间轴可逐帧、全程或播放到下一目标点；回放按原始时间戳发布每帧姿态。反馈间隔超过 150 ms 时标记异常，播放停在缺口前。联动检查仍使用同一份轨迹的 `nodes` 目标点和 `samples`，原件轨迹文件可直接用于「仿真 → 实物」逐点运动。
-- **曲线**　点「左臂」或「右臂」切换，每臂同时显示 J1–J6 六个窗口。各图和顶部按钮可切换角度、速度、估算力矩。时间窗以 ms 设置，重启后恢复。点「打开记录」读取直连录制的 `joint_feedback.csv`，点「返回实时」继续看实时反馈。
-- **CSPACE 直连**　默认优先订阅 ROS 2 的 `/cspace/telemetry`，没有新鲜 ROS 反馈时尝试控制器 TCP `26101` 只读旁路，反馈失效时通过 SSH 查询工件及进程。直连页和曲线页共用「录制数据」，文件保存到 `~/.local/share/tbd6-monitor/records/`。结束录制后生成 CSV 和 Excel。
+- Save named trajectories for later use.
+- Play a trajectory forward or in reverse.
 
-固定 ELF 模式下，TCP 旁路仅供查看反馈。直连页的运动入口需要 ROS 直连服务和 CSP 候选固件。选择「旧协议 · 独占 UDP」时使用控制网口 `192.168.1.2` 和 UDP `25250`。旧协议监听与 ROS 实机服务、官方上位机互斥。
+### Sim-to-real transfer workbench
 
-使用 `bash gui/run.sh --relay` 可切换到旧工作站中继。将监听地址设为 Swift 的局域网 IPv4，工作站中继向该地址的 TCP `25251` 建连。显式的 `--swift-bind`、`--swift-port` 和 `--workstation` 参数优先于历史设置。跟踪偏差和持续时间完成实测定标前，中继下行保持禁用。
+The default entry opens three tabs: **Sim-to-Real**, **Curves**, and **CSPACE Direct**. The Stop control stays fixed at the bottom.
 
-### 手动打开 RViz 镜像
+The built-in preview uses the project's URDF joint definitions and simplified meshes from `models/meshes/preview` (4,111 triangles) to draw the base, both arms, and grippers. The left arm is blue and the right arm is green; the grippers respond to finger-joint motion. The 3D preview is hidden by default so the main window can focus on controls. Enable **Show 3D Preview (Separate Window)** in Settings to open it separately. Drag with the left mouse button to rotate horizontally through 360 degrees and pitch up or down while keeping the vertical axis upright. Use the mouse wheel to zoom.
 
-工作台在正常模式下发布 `/tbd6_transfer/joint_states`。实物→仿真实时镜像和回放同时驱动 Gazebo 当前活动控制器：MoveIt 模式走 `/left_teach_controller/joint_trajectory`、`/right_teach_controller/joint_trajectory`、`/gripper_controller/joint_trajectory`；手动示教模式走 `/arm_teach_controller/commands`、`/gripper_controller/commands`。Gazebo 更新 `/joint_states` 后主 RViz 模型自动跟随。独立镜像 RViz 仍可使用以下发布器。
+The button in the upper-left shows the current data source. In live mode, click to switch between **Live Mirror** (latest physical feedback) and **Simulation Live** (latest Gazebo state). Click **Recorded Playback** to inspect the current trajectory with the timeline, frame stepping, or playback; click again to return to live mode. This button is disabled during recording or linked execution.
+
+- **Targets:** **Open**, **Save**, and **Save As** read or write the same `teach-*.json` session. Saved robot poses in `states` and trajectory targets in `nodes` appear in one list; the current trajectory comes from `samples`. **Save Current Pose** adds a pose target. **Mark Current Frame** adds a target to the current trajectory. **Run to Target** plays the trajectory continuously or plans a motion for a pose-only target.
+- **Trajectory library:** The session file's `library` stores multiple trajectories that can be saved, loaded, played, or deleted. Separate `transfer/` trajectory files and directories are no longer used.
+- **Teaching recording:** With **Simulation → Real**, Gazebo samples the motion. With **Real → Simulation**, physical feedback writes each frame into the same `samples` array. **Stop and Save** writes the session file. If the workstation relay provides gripper state, the session also records gripper opening.
+- **Playback and execution:** Use the timeline to step through frames, play the whole trajectory, or play to the next target. Playback publishes each frame at its original timestamp. A feedback interval over 150 ms is marked as a gap, and playback stops before the gap. Linked execution uses the same trajectory's `nodes` and `samples`; an existing trajectory file can be used directly for point-by-point **Simulation → Real** motion.
+- **Curves:** Select **Left Arm** or **Right Arm**. Each arm shows six windows, J1–J6. The plots and top controls can show angle, velocity, or estimated torque. Set the time window in milliseconds; it is restored after restart. **Open Recording** loads a direct-connection `joint_feedback.csv`; **Return to Live** resumes live feedback.
+- **CSPACE Direct:** By default, this subscribes to ROS 2 `/cspace/telemetry`. If fresh ROS feedback is unavailable, it tries a read-only controller TCP side channel on port `26101`. When feedback is invalid, it uses SSH to query artifacts and processes. The Direct and Curves tabs share **Record Data**; recordings are stored in `~/.local/share/tbd6-monitor/records/`. Stopping a recording creates CSV and Excel files.
+
+In fixed ELF mode, the TCP side channel is read-only. Motion controls on the Direct tab require the ROS direct-control service and CSP candidate firmware. Selecting **Legacy Protocol · Exclusive UDP** uses control interface `192.168.1.2` and UDP port `25250`. The legacy listener cannot run at the same time as the ROS physical-control service or the official workstation application.
+
+Run `bash gui/run.sh --relay` to use the legacy workstation relay. Set the listen address to Swift's LAN IPv4 address; the workstation relay connects to TCP port `25251` at that address. Explicit `--swift-bind`, `--swift-port`, and `--workstation` arguments take precedence over saved settings. Keep relay downlink disabled until tracking error and duration have been measured and calibrated.
+
+### Open the RViz mirror manually
+
+In normal mode, the workbench publishes `/tbd6_transfer/joint_states`. The physical-to-simulation live mirror and playback also drive Gazebo's active controllers. MoveIt mode uses `/left_teach_controller/joint_trajectory`, `/right_teach_controller/joint_trajectory`, and `/gripper_controller/joint_trajectory`. Manual teaching mode uses `/arm_teach_controller/commands` and `/gripper_controller/commands`. Gazebo updates `/joint_states`, which makes the main RViz model follow automatically. The standalone mirror RViz can still be launched with these publishers:
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -147,7 +151,7 @@ ros2 run robot_state_publisher robot_state_publisher --ros-args \
   -r /tf:=/tbd6_transfer/tf -r /tf_static:=/tbd6_transfer/tf_static
 ```
 
-从另一终端进入同一目录并打开 RViz。加载后选实时镜像或回放一帧更新姿态。
+In another terminal, enter the same directory and start RViz. Select live mirror or playback, then update the pose with a frame:
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -156,125 +160,129 @@ rviz2 -d tbd6_moveit_config/transfer.rviz --ros-args \
   -r /tf:=/tbd6_transfer/tf -r /tf_static:=/tbd6_transfer/tf_static
 ```
 
-### 离线启动及功能测试
+### Offline launch and feature tests
 
-从仓库根目录启动离线工作台，支持查看已存轨迹、分段回放和曲线。离线入口不启动 ROS 2 DDS，不监听工作站端口。
+Launch the offline workbench from the repository root to inspect saved trajectories, segment playback, and curves. Offline mode does not start ROS 2 DDS or listen on workstation ports.
 
 ```bash
 bash gui/run.sh --offline
 QT_QPA_PLATFORM=offscreen bash -c 'source /opt/ros/humble/setup.bash && cd gui && python3 -m unittest -v test_transfer_offline test_cspace_monitor'
 ```
 
-### 同步运动窗口
+### Synchronized motion panel
 
-此流程保留用于后续定标后的联调。目标点以采样帧索引为准，只有两侧姿态核对通过后才更新当前点。联动中使用最近已发送目标与实物反馈计算跟踪误差，持续超差时停止下发并请求工作站软件停止。
+This workflow is retained for integration after calibration. Target points use sampled frame indices. The current point updates only after both arm poses pass validation. During linked execution, tracking error is calculated from the most recently sent target and physical feedback. Sustained error above the threshold stops command output and requests that the workstation software stop.
 
-状态检查四项：
-- TCP 链接，工作站是否连入
-- 已启用控制，工作站回传的状态位
-- 已启动，控制器是否处于运行态
-- 双臂姿态，仿真与实物各关节角差是否在 1° 内
+The four status checks are:
 
-操作区：
-- 仿真对齐、到达初始位置、归零、上一个节点、下一个节点、停止
+- TCP link: whether the workstation is connected
+- Control enabled: the status bit reported by the workstation
+- Started: whether the controller is running
+- Both-arm pose: whether each simulated and physical joint angle differs by no more than 1 degree
 
-## 五、环境隔离
+The operation controls are **Align Simulation**, **Go to Start Position**, **Home**, **Previous Node**, **Next Node**, and **Stop**.
 
-仿真使用独立域名与端口，避免与其它 ROS 程序冲突。
+## 5. Environment Isolation
 
-- ROS 域 87
-- Gazebo 端口 11452
+The simulation uses a separate ROS domain and Gazebo port to avoid conflicts with other ROS applications:
 
-外部查看话题前需设置：
+- ROS domain: `87`
+- Gazebo port: `11452`
+
+Set these before inspecting topics from another terminal:
 
 ```bash
 export ROS_DOMAIN_ID=87 ROS_LOCALHOST_ONLY=1
 ```
 
-## 六、目录说明
+## 6. Project Layout
 
-- gui 示教界面
-  - teach_gui.py 主窗口，录制、状态、轨迹库
-  - teach_session.py ROS 交互层，规划、执行、回放
-  - preflight.py 同步运动窗口，状态检查与操作
-  - sim_to_real.py 工作站中继与反馈解码
-  - cspace_monitor.py CSPACE 直连、录制和状态诊断
-  - cspace_protocol.py CSPACE 状态帧与轨迹预检
-  - curve_page.py 双臂实物反馈曲线与录制回放
-  - realtime_push.py 位置帧打包与推送线程
-  - oplog.py 操作日志
-  - run.sh 启动脚本
-- scripts 启动脚本
-  - gz_moveit_start.sh MoveIt 示教入口
-  - gz_teach_start.sh 滑块模式入口
-  - internal 内部工具
-    - gz_teach_model.py 生成场景、URDF、控制器配置
-    - gz_teach_scene.py MoveIt 场景同步、轨迹记录
-    - gz_teach_bridge.py 滑块到控制器的转发
-    - gravity_numpy.py 正解与重力矩计算
-- tbd6_moveit_config MoveIt 配置
-  - tbd6.srdf 规划组定义，含左右臂、双臂、左右夹爪
-  - moveit_controllers.yaml 控制器映射
-  - joint_limits.yaml 关节限位
-  - kinematics.yaml 运动学求解器
-  - moveit.rviz RViz 布局
-  - tbd6_move_group.launch.py move_group 启动参数
-- models 模型
-  - urdf URDF 与 Xacro
-    - tbd6.urdf.xacro 机器人主文件
-    - arm_macro.xacro 逐关节定义
-    - valve_low.urdf 阀门
-    - valve_macro.xacro 阀门宏
-    - origin 展开后的原始 URDF
-  - meshes 网格
-    - visual 视觉网格
-    - collision 碰撞网格
-    - variants 阀门支架两种高度
-  - params 质量、惯量、几何参数
+- `gui/` — teaching interface
+  - `teach_gui.py` — main window, recording, states, and trajectory library
+  - `teach_session.py` — ROS interaction, planning, execution, and playback
+  - `preflight.py` — synchronized motion panel, status checks, and controls
+  - `sim_to_real.py` — workstation relay and feedback decoding
+  - `cspace_monitor.py` — CSPACE direct connection, recording, and diagnostics
+  - `cspace_protocol.py` — CSPACE status frames and trajectory preflight
+  - `curve_page.py` — physical dual-arm feedback curves and recording playback
+  - `realtime_push.py` — position-frame packing and push thread
+  - `oplog.py` — operation log
+  - `run.sh` — GUI launcher
+- `scripts/` — simulation launch scripts
+  - `gz_moveit_start.sh` — MoveIt teaching entry point
+  - `gz_teach_start.sh` — slider-control entry point
+  - `internal/` — internal tools
+    - `gz_teach_model.py` — generates the scene, URDF, and controller configuration
+    - `gz_teach_scene.py` — MoveIt scene synchronization and trajectory recording
+    - `gz_teach_bridge.py` — forwards slider commands to controllers
+    - `gravity_numpy.py` — forward kinematics and gravity torque calculations
+- `tbd6_moveit_config/` — MoveIt configuration
+  - `tbd6.srdf` — planning groups for left arm, right arm, both arms, and both grippers
+  - `moveit_controllers.yaml` — controller mapping
+  - `joint_limits.yaml` — joint limits
+  - `kinematics.yaml` — kinematics solver
+  - `moveit.rviz` — RViz layout
+  - `tbd6_move_group.launch.py` — MoveIt move_group launch parameters
+- `models/` — robot and valve models
+  - `urdf/` — URDF and Xacro files
+    - `tbd6.urdf.xacro` — main robot description
+    - `arm_macro.xacro` — per-joint definitions
+    - `valve_low.urdf` — valve
+    - `valve_macro.xacro` — valve macro
+    - `origin/` — expanded original URDF files
+  - `meshes/` — visual and collision meshes
+    - `visual/` — visual meshes
+    - `collision/` — collision meshes
+    - `variants/` — two valve-stand heights
+  - `params/` — mass, inertia, and geometry parameters
 
-## 七、场景内容
+## 7. Scene Contents
 
-- 地面
-- 工作台
-- 双臂机器人，12 个关节加 4 个夹爪指，行程 0 到 10 毫米
-- 截止阀，手轮可被动旋转
-- 阀门支架，两种高度可选
+- Ground plane
+- Work table
+- Dual-arm robot with 12 joints and 4 gripper fingers, each with a 0–10 mm range
+- Shut-off valve with a freely rotating handwheel
+- Valve stand available in two heights
 
-## 八、操作日志
+## 8. Operation Logs
 
-GUI 启动时自动清空并写入 `out/gui-ops.log`。
+On GUI startup, `out/gui-ops.log` is cleared and rewritten. It records:
 
-记录内容：
-- 每个按钮点击
-- 每次运动起止与耗时
-- 规划与执行结果
-- 失败原因
+- Every button click
+- Motion start, end, and duration
+- Planning and execution results
+- Failure reasons
 
-排查问题时先看这个文件。
+Check this file first when troubleshooting.
 
-## 九、注意事项
+## 9. Notes
 
-- 首次启动慢，模型加载约需 60 秒，不要重复启动
-- 轨迹回放的时间戳是相对本段起点，不是全程绝对时间
-- 夹爪开合只由 RViz 的夹爪规划组控制，回放轨迹不会改变夹爪状态
-- 顺序执行状态时逐段复用保存的路径，不重新规划
+- First startup is slow because models take about 60 seconds to load. Do not launch it repeatedly.
+- Playback timestamps are relative to each segment's start, not absolute time over the full trajectory.
+- Gripper opening and closing are controlled only by the RViz gripper planning group; trajectory playback does not change gripper state.
+- Sequential state execution reuses each saved path segment instead of planning it again.
 
-## 十、故障排查
+## 10. Troubleshooting
 
-Gazebo 窗口起不来：
-- 先 `pkill -x gzserver`，再重跑启动脚本
-- 检查 11452 端口是否被占用
+**Gazebo does not open:**
 
-RViz 里没有彩色箭头：
-- 确认 MotionPlanning 面板已勾选
-- 确认 Planning Group 已选择
+- Run `pkill -x gzserver`, then start the launch script again.
+- Check whether port `11452` is already in use.
 
-启动后终端报找不到 xacro：
-- 补装 `ros-humble-xacro`
+**Colored arrows do not appear in RViz:**
 
-关节不跟随滑块：
-- 确认运行的是 `gz_teach_start.sh`，不是 MoveIt 模式
+- Make sure the MotionPlanning panel is enabled.
+- Make sure a Planning Group is selected.
 
-轨迹回放报「Go to the recording start state」：
-- 当前位置与轨迹起点偏差过大
-- 用「到达初始位置」先归位
+**Startup reports that xacro cannot be found:**
+
+- Install `ros-humble-xacro`.
+
+**Joints do not follow the sliders:**
+
+- Make sure you launched `gz_teach_start.sh`, not MoveIt mode.
+
+**Trajectory playback reports “Go to the recording start state”:**
+
+- The current pose is too far from the trajectory's start pose.
+- Use **Go to Start Position** to return to the starting pose first.
